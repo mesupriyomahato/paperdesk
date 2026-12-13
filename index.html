@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paperdesk</title>
+<style>
+:root {color-scheme:light; --ink:#25211f; --muted:#665e59; --accent:#a63424; --line:#e9e0da; --paper:#f8f5f0; font:16px/1.5 system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--paper)}
+header {border-bottom:1px solid var(--line);background:#fffdfa}
+nav {max-width:1120px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand,.local,.privacy,.file {display:flex;align-items:center;gap:10px}
+.brand {font-weight:750;letter-spacing:-.025em}
+.mark {display:grid;place-items:center;background:#a63424;color:white;border-radius:10px;width:36px;height:36px}
+svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.local {font-size:.78rem;color:#365242;background:#edf3eb;padding:5px 10px;border-radius:100px;white-space:nowrap}
+.local::before {content:"";width:7px;height:7px;border-radius:50%;background:#477555}
+main {max-width:960px;margin:auto;padding:61px 20px 48px}
+.hero {text-align:center;margin-bottom:34px}
+h1 {font:normal clamp(2.8rem,8vw,4.75rem)/.99 Georgia,serif;letter-spacing:-.065em;margin:0}
+h1 em {color:var(--accent);font-weight:normal}
+.hero p {color:var(--muted);margin:17px 0 0}
+.card {background:#fffdfa;border:1px solid var(--line);border-radius:23px;padding:23px;box-shadow:0 14px 40px #65462a0c}
+.drop {position:relative;width:100%;min-height:232px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1.5px dashed #d8b3a6;border-radius:15px;background:#fcf5ef;text-align:center;color:var(--ink);cursor:pointer;padding:19px}
+.drop:hover,.drop.drag {background:#fae9df;border-color:var(--accent)}
+.drop strong {font-size:1.15rem;letter-spacing:-.025em}
+.tile {width:53px;height:53px;border-radius:15px;background:#f4dfd4;color:var(--accent);display:grid;place-items:center;margin-bottom:5px}
+.tile svg {width:25px;height:25px}
+small,.hint {color:var(--muted);font-size:.82rem}
+button,a.download {font:inherit;cursor:pointer}
+button:disabled {cursor:wait;opacity:.65}
+:focus-visible {outline:3px solid #9b422b;outline-offset:3px}
+.primary,.download,.choose {background:var(--accent);color:white;border:0;border-radius:10px;padding:10px 17px;font-weight:650;text-decoration:none}
+.primary:hover,.download:hover {background:#862a1d}
+.choose {margin-top:6px;font-size:.88rem}
+.file {padding:14px;background:#f9f4ee;border-radius:12px;margin-bottom:16px}
+.file .tile {width:40px;height:40px;margin:0}
+.fileinfo {min-width:0;flex:1}
+.fileinfo strong {display:block;overflow-wrap:anywhere}
+.secondary {background:transparent;border:0;color:var(--accent);font-size:.875rem;font-weight:650;padding:8px}
+.secondary:hover {text-decoration:underline}
+label {display:block;font-size:.9rem;font-weight:650;margin-bottom:5px}
+.field {position:relative}
+.field input {width:100%;font:inherit;padding:11px 66px 11px 12px;border:1px solid #cfc3bb;border-radius:10px;background:white}
+.field button {position:absolute;right:5px;top:4px}
+.hint {margin:7px 0 15px}
+.primary {width:100%;min-height:45px}
+.privacy {justify-content:center;color:var(--muted);font-size:.82rem;text-align:center;margin-top:18px}
+.privacy svg {width:16px;height:16px;color:#477555}
+.message {margin:14px 0 0;color:#8f261e;font-size:.88rem}
+.result {text-align:center;padding:18px 0 6px;overflow-wrap:anywhere}
+.result .tile {margin:0 auto;background:#edf3eb;color:#365242}
+.result h2 {margin:12px 0 2px;font:normal 2rem Georgia,serif}
+.result p {color:var(--muted);margin:0 0 17px}
+.download {display:inline-block}
+[hidden] {display:none!important}
+@media(max-width:480px) {nav {padding:13px 16px}main {padding-top:43px}.card {padding:14px}.hero p {font-size:.92rem}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:18px}
+.tools button{display:grid;gap:8px;justify-items:start;background:#fffdfa;border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--ink);font-size:14px;font-weight:650}
+.tools button b{font:24px Georgia;color:var(--accent)}
+.tools button:hover{border-color:#be8677}
+.tools [aria-pressed=true]{background:#f9e8df;border-color:var(--accent)}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px;margin:14px 0}
+.page{background:#f6f1ec;padding:10px;border-radius:12px;text-align:center;font-size:13px}
+.page img{width:122px;height:122px;object-fit:contain;display:block;margin:8px auto;filter:drop-shadow(0 2px 3px #0002)}
+.page button{background:white;border:0;border-radius:6px;padding:4px 8px;margin:2px}
+.page button:hover{background:#f4dfd4}
+.page button:disabled{opacity:.3;cursor:default}
+select{padding:10px;border-radius:8px;max-width:100%;margin-bottom:14px}
+#status{text-align:center;font-size:14px;color:var(--muted)}
+.hero{margin-bottom:26px}
+main{padding-top:40px}
+@media(max-width:550px){.tools{grid-template-columns:repeat(3,1fr)}.tools button{padding:10px;font-size:12px}#pages{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:5px}.page img{max-width:100%}.page button{padding:4px 6px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none"><defs>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v1M12 14v2"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</defs></svg>
+<header><nav><div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#lock"/></svg></span>Paperdesk</div><span class="local">Private access</span></nav></header>
+<main>
+<div class="hero"><h1>Your PDF <em>workspace.</em></h1><p id="description"></p></div>
+<div class="tools" id="tools" aria-label="PDF tools"></div>
+<section class="card" aria-label="PDF workspace">
+<input id="picker" type="file" accept=".pdf,application/pdf" hidden>
+<button id="drop" class="drop" type="button">
+<span class="tile"><svg aria-hidden="true"><use href="#upload"/></svg></span>
+<strong>Drop your PDF here</strong><small>One PDF, up to 25 MB</small><span class="choose">Choose PDF</span>
+</button>
+<form id="form" hidden>
+<div class="file"><span class="tile"><svg aria-hidden="true"><use href="#file"/></svg></span><div class="fileinfo"><strong id="name"></strong><small id="size"></small></div><button class="secondary" id="change" type="button">Change</button></div>
+<label for="password">PDF password (optional)</label>
+<div class="field"><input id="password" type="password" autocomplete="off" spellcheck="false" aria-describedby="hint"><button type="button" class="secondary" id="toggle" aria-label="Show password">Show</button></div>
+<p class="hint" id="hint">Leave blank if your PDF already opens without a password.</p>
+<div id="compression" hidden><label for="quality">Compression</label><select id="quality"><option value="lossless">Lossless · preserve image quality</option><option value="smaller">Smaller file · reduce image quality</option></select></div>
+<div id="editor" hidden><button class="secondary" type="button" id="rotate">Rotate all ↻</button><button class="secondary" type="button" id="reset">Reset pages</button><div id="pages"></div></div>
+<button class="primary" id="unlock">Unlock PDF</button>
+</form>
+<div id="result" class="result" hidden><span class="tile"><svg aria-hidden="true"><use href="#check"/></svg></span><h2 id="done">Your file is ready</h2><p id="output-name"></p><a class="download" id="download">Download PDF</a> <button type="button" id="again" class="secondary">Choose another PDF</button></div>
+<div id="status" role="status"></div><p id="message" class="message" role="alert" hidden></p>
+</section>
+<div class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Your PDF and password are sent to this server for processing.</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const picker = get('picker');
+const drop = get('drop');
+const form = get('form');
+const password = get('password');
+const toggle = get('toggle');
+const unlock = get('unlock');
+const result = get('result');
+const download = get('download');
+const message = get('message');
+let file;
+let objectUrl;
+let busy = false;
+
+function showMessage(text = '') {
+  message.textContent = text;
+  message.hidden = !text;
+}
+
+function hidePassword() {
+  password.type = 'password';
+  toggle.textContent = 'Show';
+  toggle.setAttribute('aria-label', 'Show password');
+}
+
+function clearResult() {
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = undefined;
+  download.removeAttribute('href');
+  result.hidden = true;
+}
+
+function select(files) {
+  if (!files.length || busy) return;
+  const next = files[0];
+  if (files.length !== 1 || !next.name.toLowerCase().endsWith('.pdf')) {
+    return showMessage('Choose one PDF file.');
+  }
+  if (!next.size || next.size > 25 * 1024 * 1024) {
+    return showMessage('Choose a non-empty PDF up to 25 MB.');
+  }
+  file = next;
+  resetEditor();
+  clearResult();
+  showMessage();
+  password.value = '';
+  hidePassword();
+  get('name').textContent = next.name;
+  get('size').textContent = next.size >= 1048576
+    ? (next.size / 1048576).toFixed(1) + ' MB'
+    : Math.max(1, Math.round(next.size / 1024)) + ' KB';
+  drop.hidden = true;
+  form.hidden = false;
+  password.focus();
+}
+
+drop.onclick = get('change').onclick = () => picker.click();
+picker.onchange = () => {
+  select(picker.files);
+  picker.value = '';
+};
+document.addEventListener('dragover', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  if (!busy && !drop.hidden) drop.classList.add('drag');
+});
+document.addEventListener('dragleave', event => {
+  if (!event.relatedTarget) drop.classList.remove('drag');
+});
+document.addEventListener('drop', event => {
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  drop.classList.remove('drag');
+  select(event.dataTransfer.files);
+});
+toggle.onclick = () => {
+  if (password.type === 'text') return hidePassword();
+  password.type = 'text';
+  toggle.textContent = 'Hide';
+  toggle.setAttribute('aria-label', 'Hide password');
+};
+get('again').onclick = () => {
+  resetEditor();
+  showMessage();
+  clearResult();
+  file = undefined;
+  drop.hidden = false;
+  drop.focus();
+};
+const modes = {
+  edit: ['↻','Organize','Drag pages to reorder, rotate or delete them before saving.', 'pdf'],
+  compress: ['⇲','Compress','Choose lossless compression or reduce image quality for a smaller PDF.', 'pdf'],
+  unlock: ['⌑','Unlock','Enter the current password to save a password-free copy.', 'pdf'],
+  png: ['▧','PDF to PNG','Save each page as a PNG. Multiple pages download together as a ZIP.', 'png'],
+  word: ['W','PDF to Word','Extract editable text into Word. Pages without text become images. Layout may change.', 'docx'],
+  slides: ['P','PDF to PPTX','Create a PowerPoint presentation with one full-page image per slide.', 'pptx']
+};
+let mode = 'edit';
+let images = [];
+let pages = [];
+let dragged;
+function actionLabel() {
+  if (mode === 'edit') return images.length ? 'Save PDF' : 'Preview pages';
+  return mode === 'unlock' || mode === 'compress' ? modes[mode][1] + ' PDF' : 'Convert to ' + modes[mode][3].toUpperCase();
+}
+function resetEditor() {
+  images = [];
+  pages = [];
+  get('pages').replaceChildren();
+  get('editor').hidden = true;
+  get('status').textContent = '';
+  password.readOnly = false;
+  unlock.textContent = actionLabel();
+}
+function chooseMode(key) {
+  if (busy) return;
+  mode = key;
+  clearResult();
+  resetEditor();
+  showMessage();
+  form.hidden = !file;
+  drop.hidden = !!file;
+  get('description').textContent = modes[key][2];
+  get('compression').hidden = key !== 'compress';
+  for (const button of get('tools').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.key === key));
+  }
+}
+for (const [key,[icon,label]] of Object.entries(modes)) {
+  const button = document.createElement('button');
+  button.dataset.key = key;
+  const symbol = document.createElement('b');
+  symbol.textContent = icon;
+  symbol.setAttribute('aria-hidden','true');
+  button.append(symbol,label);
+  button.onclick = () => chooseMode(key);
+  get('tools').append(button);
+}
+chooseMode(mode);
+function move(from,to) {
+  if (busy || from === undefined || to < 0 || to >= pages.length) return;
+  pages.splice(to,0,pages.splice(from,1)[0]);
+  draw();
+}
+function draw() {
+  const grid = get('pages');
+  grid.replaceChildren();
+  pages.forEach((page,i) => {
+    const card = document.createElement('div');
+    card.className = 'page';
+    card.draggable = true;
+    card.ondragstart = event => {
+      dragged = i;
+      event.dataTransfer.setData('text/plain', String(i));
+    };
+    card.ondragend = () => dragged = undefined;
+    card.ondragover = event => event.preventDefault();
+    card.ondrop = event => {
+      if (dragged === undefined) return;
+      event.preventDefault();
+      move(dragged,i);
+      dragged = undefined;
+    };
+    const img = new Image();
+    img.draggable = false;
+    img.src = 'data:image/png;base64,' + images[page.index];
+    img.style.transform = 'rotate(' + page.angle + 'deg)';
+    img.alt = 'Original page ' + (page.index+1);
+    card.append('Page ' + (page.index+1), img);
+    function control(icon,label,handler,disabled=false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = icon;
+      button.title = label;
+      button.setAttribute('aria-label',label + ', page ' + (page.index+1));
+      button.disabled = disabled;
+      button.onclick = () => { if (!busy) handler(); };
+      card.append(button);
+    }
+    control('←','Move earlier',()=>move(i,i-1),i===0);
+    control('↻','Rotate clockwise',()=>{page.angle=(page.angle+90)%360;draw()});
+    control('→','Move later',()=>move(i,i+1),i===pages.length-1);
+    control('×','Delete',()=>{pages.splice(i,1);draw()},pages.length===1);
+    grid.append(card);
+  });
+  get('status').textContent = pages.length + ' of ' + images.length + ' pages selected';
+}
+get('reset').onclick = () => {
+  if (busy) return;
+  pages = images.map((_,index)=>({index,angle:0}));
+  draw();
+};
+get('rotate').onclick = () => {
+  if (busy) return;
+  for (const page of pages) page.angle = (page.angle+90)%360;
+  draw();
+};
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (!file || busy) return;
+  const operation = mode === 'edit' && !images.length ? 'preview' : mode;
+  busy = true;
+  showMessage();
+  const controls = [unlock,get('change'),password,toggle,get('quality'),...get('tools').children];
+  controls.forEach(button=>button.disabled=true);
+  unlock.textContent = 'Processing…';
+  try {
+    const header = JSON.stringify({password:password.value,quality:get('quality').value,pages});
+    const response = await fetch('/'+operation,{method:'POST',body:new Blob([header,'\n',file])});
+    if (!response.ok) {
+      showMessage(await response.text());
+      return;
+    }
+    if (operation === 'preview') {
+      images = await response.json();
+      pages = images.map((_,index)=>({index,angle:0}));
+      password.readOnly = true;
+      hidePassword();
+      get('editor').hidden = false;
+      draw();
+      return;
+    }
+    let blob = await response.blob();
+    let ext = modes[mode][3];
+    if (mode === 'png' && (await blob.slice(0,2).text()) === 'PK') ext = 'zip';
+    let detail = '';
+    if (mode === 'compress') {
+      if (blob.size >= file.size) {
+        showMessage('This setting didn’t reduce the file size. Try a stronger setting or keep the original.');
+        return;
+      }
+      detail = ' · ' + ((1-blob.size/file.size)*100).toFixed(1) + '% smaller';
+    }
+    objectUrl = URL.createObjectURL(blob);
+    download.href = objectUrl;
+    download.download = file.name.slice(0,-4)+'-'+mode+'.'+ext;
+    download.textContent = 'Download '+ext.toUpperCase();
+    get('output-name').textContent = download.download+' · '+Math.ceil(blob.size/1024)+' KB'+detail;
+    password.value = '';
+    hidePassword();
+    resetEditor();
+    form.hidden = true;
+    result.hidden = false;
+    download.focus();
+  } catch {
+    showMessage('Could not finish. Check the server and try again.');
+  } finally {
+    busy = false;
+    controls.forEach(button=>button.disabled=false);
+    unlock.textContent = actionLabel();
+  }
+};
+</script></body></html>
