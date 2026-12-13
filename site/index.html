@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperdesk • PDF tools</title>
+<link rel="stylesheet" href="style.css">
+<header><div><b><i></i>Paperdesk</b><small>On-device processing</small></div></header>
+<main>
+<nav id="tools"></nav>
+<section>
+<h1 id="title">Organize PDF</h1>
+<p id="note"></p>
+<input hidden type="file" id="picker" accept=".pdf">
+<button id="drop"><span class="papers"><i></i><i></i><i>PDF</i></span><strong id="drag">Drop a PDF here</strong><span class="primary" id="pick">Choose file</span></button>
+<div id="panel" hidden>
+<div class="row"><strong id="name"></strong><button id="change">Change file</button></div>
+<label hidden id="current">Current PDF password<input type="password" id="pass" autocomplete="off"></label>
+<div id="new" hidden><label>New password<input id="key" type="password" autocomplete="new-password"></label>
+<label>Confirm password<input id="confirm" type="password" autocomplete="new-password"></label></div>
+<details hidden id="options"><summary id="choice">Lossless compression</summary><button>Lossless compression</button><button>Compress and subset fonts</button></details>
+<div hidden id="edit"><div class="row"><button id="all">Rotate all</button><button id="reset">Reset pages</button></div><div id="grid"></div></div>
+<p id="error" role="alert"></p>
+<button class="primary" id="run"></button>
+<a hidden id="save" class="primary" download></a>
+</div>
+</section></main>
+<div id="stack" aria-live="polite"></div>
+<dialog id="wait"><div class="beam"></div><strong id="progress"></strong></dialog>
+<script type="module" src="app.js"></script></html>

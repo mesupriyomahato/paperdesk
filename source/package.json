@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "docx": "^9.16.2",
+    "esbuild": "^0.28.2",
+    "jszip": "^3.10.2",
+    "mupdf": "^1.28.6",
+    "pptxgenjs": "^4.0.1"
+  }
+}
