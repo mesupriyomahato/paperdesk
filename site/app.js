@@ -1,3 +1,4 @@
+import {navigation,start,percent,stop} from './motion.js'
 import icons from './icons.js'
 const $=id=>document.getElementById(id)
 const modes={
@@ -6,8 +7,8 @@ const modes={
  lock:['lock-close','Lock PDF','Set an opening password with AES-256 encryption.'],
  unlock:['lock-open','Unlock PDF','Save a copy without the opening password.'],
  png:['photo-image','PDF to PNG','Get one image per page. Multiple pages download as a ZIP.'],
- slides:['layout-grid-stack-down','PDF to PPTX','Create editable text boxes and separate pictures. Each page needs selectable text.'],
- word:['file-02','To Word','Convert PDF or PPTX into editable paragraphs and pictures. Each page or slide needs text.']
+//  slides:['layout-grid-stack-down','PDF to PPTX','Create editable text boxes and separate pictures. Each page needs selectable text.'],
+//  word:['file-02','To Word','Convert PDF or PPTX into editable paragraphs and pictures. Each page or slide needs text.']
 }
 let mode,file,doc,engine,images=[],pages=[],url,dragged,subset=false
 function toast(text, error=false){
@@ -38,6 +39,7 @@ function reset(){
 }
 for(const [key,[icon,label,note]] of Object.entries(modes)){
   const button=document.createElement('button')
+  button.className='swiper-slide'
   button.innerHTML=icons[icon]+label
   $('tools').append(button)
   button.onclick=()=>{
@@ -52,6 +54,7 @@ for(const [key,[icon,label,note]] of Object.entries(modes)){
   }
 }
 $('tools').firstChild.click()
+navigation()
 $('pick').insertAdjacentHTML('afterbegin',icons['upload-up'])
 $('drop').onclick=$('change').onclick=()=>$('picker').click()
 $('picker').onchange=()=>select($('picker').files[0])
@@ -67,21 +70,25 @@ document.ondrop=e=>{
 }
 $('wait').oncancel=e=>e.preventDefault()
 async function progress(text){
-  $('progress').textContent=text
+  const match=text.match(/(\d+) of (\d+)/)
+  percent(match?5+85*Number(match[1])/Number(match[2]):text.startsWith('Building')?93:5)
   await new Promise(resolve=>setTimeout(resolve,18))
 }
 async function task(action){
   if($('wait').open)return
   clear()
   $('wait').showModal()
+  start()
   try{
     await progress('Preparing document…')
     await action()
+    percent(100)
+    await new Promise(resolve=>setTimeout(resolve,350))
   }catch(e){
     console.error(e)
     $('error').textContent=e.message
     if($('panel').hidden)toast(e.message, true)
-  }finally{$('wait').close()}
+  }finally{stop();$('wait').close()}
 }
 function select(next){
   if(!next || $('wait').open)return
@@ -168,7 +175,10 @@ function draw(){
     img.draggable=false
     img.style.transform='rotate('+p.angle+'deg)'
     const bar=document.createElement('div')
-    card.append('Page '+(i+1),img,bar)
+    const number=document.createElement('span')
+    number.className='numeric'
+    number.textContent='Page '+(i+1)
+    card.append(number,img,bar)
     function control(icon,label,fn,disabled=false){
       const button=document.createElement('button')
       button.title=label
